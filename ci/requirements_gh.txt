@@ -18,4 +18,5 @@ matplotlib
 hdf5plugin
 filelock
 backports.zstd; python_version < "3.14"
+py7zr>=1.1.4
 pytest

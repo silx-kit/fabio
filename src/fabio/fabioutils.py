@@ -42,9 +42,11 @@ import logging
 import os
 import re
 import sys
+import tempfile
 import threading
 import traceback
 from collections import OrderedDict as _OrderedDict
+from contextlib import ExitStack
 from enum import StrEnum
 from math import ceil
 
@@ -108,7 +110,7 @@ def getnum(name):
         return None
 
 
-COMPRESSED_EXTENSIONS = {"gz", "bz2", "xz", "zst"}
+COMPRESSED_EXTENSIONS = {"gz", "bz2", "xz", "zst", "7z"}
 """Set of compressed file extensions provided by Fabio"""
 
 
@@ -458,6 +460,8 @@ class File(FileIO):
             self.close()
 
     def close(self):
+        if self.closed:
+            return
         name = self.name
         FileIO.close(self)
         if self.__temporary:
@@ -489,7 +493,7 @@ class File(FileIO):
         """
         Close the file.
         """
-        return FileIO.close(self)
+        self.close()
 
     def write(self, readablebuffer):
         nbytes = len(readablebuffer)
@@ -729,6 +733,57 @@ else:
 
     class ZstdFile(_SeekableCompressedFile, zstd.ZstdFile):
         """Zstandard stream with FabIO's uncompressed size interface."""
+
+
+def _open_7z_member(filename):
+    """Decode a single archived image to a seekable temporary stream."""
+    try:
+        import py7zr
+    except ImportError as error:
+        raise OSError('7z reading requires py7zr (install "fabio[7z]")') from error
+
+    class MemberWriter(py7zr.Py7zIO):
+        def __init__(self, stream):
+            self.stream = stream
+
+        def write(self, data):
+            return self.stream.write(data)
+
+        def read(self, size=None):
+            return self.stream.read(size)
+
+        def seek(self, offset, whence=os.SEEK_SET):
+            return self.stream.seek(offset, whence)
+
+        def flush(self):
+            self.stream.flush()
+
+        def size(self):
+            return os.fstat(self.stream.fileno()).st_size
+
+    class MemberFactory(py7zr.WriterFactory):
+        def __init__(self, stream):
+            self.stream = stream
+
+        def create(self, filename):
+            return MemberWriter(self.stream)
+
+    try:
+        with ExitStack() as cleanup:
+            with py7zr.SevenZipFile(os.fsdecode(filename)) as archive:
+                members = [entry for entry in archive.list() if not entry.is_directory]
+                if len(members) != 1 or not members[0].is_file:
+                    raise OSError("Expected exactly one regular file in a 7z image archive")
+                descriptor, name = tempfile.mkstemp()
+                stream = File(descriptor, "w+b", temporary=True)
+                stream.name = name
+                cleanup.enter_context(stream)
+                archive.extract(targets=[members[0].filename], factory=MemberFactory(stream))
+                stream.seek(0)
+            cleanup.pop_all()
+            return stream
+    except (py7zr.exceptions.ArchiveError, py7zr.exceptions.PasswordRequired) as error:
+        raise OSError(f"Cannot read 7z image archive {filename}") from error
 
 
 class NotGoodReader(RuntimeError):
