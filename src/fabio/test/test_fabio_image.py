@@ -45,6 +45,7 @@ from ..cbfimage import CbfImage
 from ..edfimage import EdfImage
 from ..fabioimage import FabioImage
 from ..openimage import _do_magic, openheader
+from ..tifimage import TifImage
 from ..utils import pilutils
 from .utilstest import UtilsTest
 
@@ -54,6 +55,11 @@ try:
     import lzma
 except ImportError:
     lzma = None
+
+try:
+    import py7zr
+except ImportError:
+    py7zr = None
 
 try:
     import pathlib
@@ -434,6 +440,65 @@ class TestZstandard(unittest.TestCase):
         self.assertFalse(compressed.exists())
 
 
+@unittest.skipIf(py7zr is None, "py7zr is not available")
+class TestSevenZip(unittest.TestCase):
+    """Read detector images from single-member 7z archives (#648)."""
+
+    def setUp(self):
+        directory = tempfile.TemporaryDirectory(dir=UtilsTest.tempdir)
+        self.addCleanup(directory.cleanup)
+        self.directory = directory.name
+        self.data = numpy.arange(12, dtype=numpy.uint16).reshape(3, 4)
+
+    def archive(self, filename, *members):
+        archive = os.path.join(self.directory, filename)
+        with py7zr.SevenZipFile(archive, "w") as target:
+            for member in members:
+                target.write(member, arcname=os.path.basename(member))
+        return archive
+
+    def test_read_and_header(self):
+        source = os.path.join(self.directory, "detector0001.edf")
+        EdfImage(data=self.data, header={"Title": "7z image"}).write(source)
+        archive = self.archive("detector0001.edf.7z", source)
+        with openimage(archive) as image:
+            numpy.testing.assert_array_equal(image.data, self.data)
+            self.assertEqual(image.filenumber, 1)
+        with openheader(archive) as image:
+            self.assertEqual(image.header["Title"], "7z image")
+        self.assertEqual(fabioutils.next_filename(archive), os.path.join(self.directory, "detector0002.edf.7z"))
+
+    def test_seek_and_cleanup(self):
+        source = os.path.join(self.directory, "detector.tif")
+        TifImage(data=self.data).write(source)
+        archive = self.archive("detector.tif.7z", source)
+        with tempfile.TemporaryDirectory(dir=self.directory) as work, mock.patch("tempfile.tempdir", work):
+            with openimage(archive) as image:
+                numpy.testing.assert_array_equal(image.data, self.data)
+            self.assertEqual(os.listdir(work), [])
+
+    def test_reject_multiple_members(self):
+        first = os.path.join(self.directory, "one.edf")
+        second = os.path.join(self.directory, "two.edf")
+        EdfImage(data=self.data).write(first)
+        EdfImage(data=self.data).write(second)
+        with self.assertRaisesRegex(OSError, "exactly one regular file"):
+            openimage(self.archive("two-images.7z", first, second))
+
+    def test_extract_error_closes_temporary_file(self):
+        source = os.path.join(self.directory, "detector.edf")
+        EdfImage(data=self.data).write(source)
+        archive = self.archive("detector.edf.7z", source)
+        with tempfile.TemporaryDirectory(dir=self.directory) as work:
+            with (
+                mock.patch("tempfile.tempdir", work),
+                mock.patch.object(py7zr.SevenZipFile, "extract", side_effect=py7zr.exceptions.ArchiveError("failed")),
+                self.assertRaisesRegex(OSError, "Cannot read 7z"),
+            ):
+                openimage(archive)
+            self.assertEqual(os.listdir(work), [])
+
+
 class TestPilImage(unittest.TestCase):
     """check PIL creation"""
 
@@ -545,6 +610,7 @@ def suite():
     testsuite.addTest(loadTests(TestOpen))
     testsuite.addTest(loadTests(TestXZ))
     testsuite.addTest(loadTests(TestZstandard))
+    testsuite.addTest(loadTests(TestSevenZip))
     testsuite.addTest(loadTests(TestPilImage))
     testsuite.addTest(loadTests(TestPilImage2))
     testsuite.addTest(loadTests(TestPilImage3))

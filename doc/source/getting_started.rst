@@ -52,6 +52,9 @@ file format automatically and deals with gzip, bzip2, XZ and Zstandard
 compression transparently. For Zstandard (``.zst``), FabIO uses
 ``compression.zstd`` on Python 3.14 and later. On earlier Python versions,
 install FabIO with the ``zstd`` extra (``pip install "fabio[zstd]"``).
+FabIO can also read a 7z archive that contains exactly one regular image
+file. Install the ``7z`` extra (``pip install "fabio[7z]"``) to use this
+feature.
 Opening a file returns an object
 which stores the image in memory as a 2D NumPy array
 and the metadata, called header, in a Python dictionary.
