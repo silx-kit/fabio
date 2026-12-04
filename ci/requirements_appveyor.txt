@@ -8,7 +8,7 @@ tomli
 wheel
 numpy
 Cython
-lxml>=6.1.3
+lxml>=6.2.1
 Pillow
 h5py
 hdf5plugin
