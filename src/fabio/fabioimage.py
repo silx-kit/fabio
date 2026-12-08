@@ -869,6 +869,10 @@ class FabioImage(_FabioArray):
             fileObject = self._compressed_stream(
                 fname, None, fabioutils.ZstdFile, mode
             )
+        elif comp_type.lower() in (".7z", b".7z"):
+            if mode not in ("r", "rb"):
+                raise OSError("Writing 7z image archives is not supported")
+            fileObject = fabioutils._open_7z_member(fname)
         #
         # Here we return the file even though it may be bzipped or gzipped
         # but named incorrectly...
