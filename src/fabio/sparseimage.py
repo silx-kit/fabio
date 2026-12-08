@@ -109,7 +109,7 @@ def densify(
     if numpy.issubdtype(dtype, numpy.integer):
         # Foolded by banker's rounding !!!!
         # numpy.round(dense, out=dense)
-        numpy.fix(dense + 0.5 * numpy.sign(dense), out=dense)
+        numpy.trunc(dense + 0.5 * numpy.sign(dense), out=dense)
 
     dense = numpy.ascontiguousarray(dense, dtype=dtype)
     dense[numpy.logical_not(numpy.isfinite(mask))] = dummy
