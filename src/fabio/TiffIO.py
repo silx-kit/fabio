@@ -858,8 +858,9 @@ class TiffIO:
         fd.seek(0)
         mode = fd.mode
         name = fd.name
-        if "w" in mode:
-            # we have to overwrite the file
+        if "w" in mode and self._access is not None:
+            # we have to overwrite the file, unless the stream was provided
+            # by the caller, who is then responsible for it
             self.__makeSureFileIsClosed()
             fd = None
             if os.path.exists(name):

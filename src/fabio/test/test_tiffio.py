@@ -28,9 +28,11 @@
 Test to check TiffIO
 """
 
+import gc
 import logging
 import os
 import unittest
+import warnings
 
 import numpy
 
@@ -87,6 +89,24 @@ class TestTiffIO(unittest.TestCase):
                     logger.info("BLUE  %s = %s", key, info[key][0:10, 2])
             data = tif.getImage(i)[0, 0:10]
             logger.info("data [0, 0:10] = %s", data)
+
+    def test_write_to_stream(self):
+        """Writing to a user-provided stream opened with "w+b" must neither
+        reopen the file nor leak a file descriptor (Python 3.15 reports
+        ``wb+`` as mode of such a stream)"""
+        filename = os.path.join(UtilsTest.tempdir, f"{self.id()}.tiff")
+        data = numpy.arange(100, dtype=numpy.uint16).reshape(10, 10)
+        with warnings.catch_warnings():
+            warnings.simplefilter("error", ResourceWarning)
+            with open(filename, "w+b") as stream:
+                tif = TiffIO(stream, mode="w")
+                tif.writeImage(data)
+                tif.writeImage(data * 2)
+                tif = None
+            gc.collect()
+        with TiffIO(filename) as tif:
+            self.assertEqual(tif.getNumberOfImages(), 2)
+            numpy.testing.assert_array_equal(tif.getImage(1), data * 2)
 
 
 def suite():
