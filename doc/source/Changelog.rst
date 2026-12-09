@@ -20,6 +20,8 @@ FabIO-2026.11.0 (unreleased):
 - Close the HTTP response when downloading test data (fixes a ``ResourceWarning`` on unclosed sockets) (#678)
 - Fix version-string parsing in `calc_hexversion` and reject overflowing minor/micro/serial values (#676)
 - Ruff linting upgraded to 0.17
+- Fix ``numpy.fix`` deprecation warning (NumPy ≥ 2.5) when densifying sparse images with integer dtype (#697)
+- Fix ``TiffIO.writeImage`` reopening and leaking the file when given a user-provided ``w+b`` stream (Python 3.15)
 - Supports Python 3.11 - 3.15
 
 FabIO-2026.6.0:

@@ -103,7 +103,7 @@ _LEVEL_ALIASES = {
 }
 
 MAJOR = 2026
-MINOR = 10
+MINOR = 12
 MICRO = 0
 RELEV = "dev"  # <16
 SERIAL = 0       # <16
