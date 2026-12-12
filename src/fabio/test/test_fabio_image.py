@@ -34,6 +34,8 @@ testsuite by Jerome Kieffer (Jerome.Kieffer@esrf.eu)
 import copy
 import logging
 import os
+import shutil
+import subprocess
 import tempfile
 import unittest
 from unittest import mock
@@ -499,6 +501,48 @@ class TestSevenZip(unittest.TestCase):
             self.assertEqual(os.listdir(work), [])
 
 
+class TestLzo(unittest.TestCase):
+    """Read detector images compressed with lzop (#648)."""
+
+    def setUp(self):
+        self.lzop = shutil.which("lzop")
+        if self.lzop is None:
+            self.skipTest("lzop is not available")
+        directory = tempfile.TemporaryDirectory(dir=UtilsTest.tempdir)
+        self.addCleanup(directory.cleanup)
+        self.directory = pathlib.Path(directory.name)
+        self.data = numpy.arange(12, dtype=numpy.uint16).reshape(3, 4)
+
+    def compress(self, source):
+        destination = source.with_suffix(source.suffix + ".lzo")
+        with source.open("rb") as stream, destination.open("wb") as archive:
+            subprocess.run([self.lzop, "-c"], stdin=stream, stdout=archive, check=True)
+        return destination
+
+    def test_issue_648_edf_read_and_header(self):
+        source = self.directory / "detector测试0001.edf"
+        EdfImage(data=self.data, header={"Title": "LZO image"}).write(source)
+        archive = self.compress(source)
+        with openimage(archive) as image:
+            numpy.testing.assert_array_equal(image.data, self.data)
+            self.assertEqual(image.filenumber, 1)
+        with openheader(archive) as image:
+            self.assertEqual(image.header["Title"], "LZO image")
+        self.assertEqual(
+            fabioutils.next_filename(str(archive)),
+            str(self.directory / "detector测试0002.edf.lzo"),
+        )
+
+    def test_issue_648_tiff_seek_and_cleanup(self):
+        source = self.directory / "-detector.tif"
+        TifImage(data=self.data).write(source)
+        archive = self.compress(source)
+        with tempfile.TemporaryDirectory(dir=self.directory) as work:
+            with mock.patch("tempfile.tempdir", work), openimage(archive) as image:
+                numpy.testing.assert_array_equal(image.data, self.data)
+            self.assertEqual(os.listdir(work), [])
+
+
 class TestPilImage(unittest.TestCase):
     """check PIL creation"""
 
@@ -611,6 +655,7 @@ def suite():
     testsuite.addTest(loadTests(TestXZ))
     testsuite.addTest(loadTests(TestZstandard))
     testsuite.addTest(loadTests(TestSevenZip))
+    testsuite.addTest(loadTests(TestLzo))
     testsuite.addTest(loadTests(TestPilImage))
     testsuite.addTest(loadTests(TestPilImage2))
     testsuite.addTest(loadTests(TestPilImage3))

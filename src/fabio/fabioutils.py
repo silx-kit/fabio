@@ -41,6 +41,8 @@ import json
 import logging
 import os
 import re
+import shutil
+import subprocess
 import sys
 import tempfile
 import threading
@@ -110,7 +112,7 @@ def getnum(name):
         return None
 
 
-COMPRESSED_EXTENSIONS = {"gz", "bz2", "xz", "zst", "7z"}
+COMPRESSED_EXTENSIONS = {"gz", "bz2", "xz", "zst", "7z", "lzo"}
 """Set of compressed file extensions provided by Fabio"""
 
 
@@ -733,6 +735,32 @@ else:
 
     class ZstdFile(_SeekableCompressedFile, zstd.ZstdFile):
         """Zstandard stream with FabIO's uncompressed size interface."""
+
+
+def _open_lzo_image(filename):
+    """Decompress an lzop stream to a seekable temporary file."""
+    executable = shutil.which("lzop")
+    if executable is None:
+        raise OSError("LZO reading requires the lzop executable on PATH")
+
+    try:
+        with ExitStack() as cleanup, open(filename, "rb") as source:
+            descriptor, name = tempfile.mkstemp()
+            stream = File(descriptor, "w+b", temporary=True)
+            stream.name = name
+            cleanup.enter_context(stream)
+            subprocess.run(
+                [executable, "-d", "-c"],
+                stdin=source,
+                stdout=stream,
+                stderr=subprocess.PIPE,
+                check=True,
+            )
+            stream.seek(0)
+            cleanup.pop_all()
+            return stream
+    except subprocess.CalledProcessError as error:
+        raise OSError(f"Cannot read LZO-compressed image {filename}") from error
 
 
 def _open_7z_member(filename):
