@@ -1,6 +1,11 @@
 Changelog
 =========
 
+FabIO-2026.12.0 (unreleased):
+.............................
+
+- Read LZO-compressed detector images when lzop is available (#648)
+
 FabIO-2026.11.0 (unreleased):
 .............................
 
