@@ -257,7 +257,7 @@ class XDSbuilder:
                                 "Don't know how to handle %s, skipping", item
                             )
         os.link(dest_h5, dest_h5.replace("master", "000000"))
-        logger.info(f"Successfully created Neggia file {dest_h5}.")
+        logger.info("Successfully created Neggia file %s.", dest_h5)
         return 0
 
     def build_XDS(self):
@@ -340,7 +340,7 @@ class XDSbuilder:
                 return 1
         with open(dest_xds, mode) as w:
             w.write(os.linesep.join(xds))
-        logger.info(f"Successfully created XDS file {dest_xds}.")
+        logger.info("Successfully created XDS file %s.", dest_xds)
         return 0
 
     def process(self):

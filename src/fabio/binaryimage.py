@@ -117,7 +117,7 @@ class BinaryImage(FabioImage):
                     f.seek(-size + offset + 1, 2)  # seek from EOF backwards
                 except OSError:
                     logger.warning(
-                        f"expected datablock too large, please check bytecode settings: {bytecode}"
+                        "expected datablock too large, please check bytecode settings: %s", bytecode
                     )
                 except Exception:
                     logger.debug("Backtrace", exc_info=True)

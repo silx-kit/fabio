@@ -114,7 +114,7 @@ class KcdImage(FabioImage):
             if item not in self.header:
                 missing.append(item)
         if len(missing) > 0:
-            logger.debug("KCD file misses the keys " + " ".join(missing))
+            logger.debug("KCD file misses the keys %s", " ".join(missing))
 
     def read(self, fname, frame=None):
         """

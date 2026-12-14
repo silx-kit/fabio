@@ -50,7 +50,7 @@ logger = logging.getLogger(__name__)
 
 
 def open_frame(filename, frameno):
-    logger.debug(f"fopen(filename={filename},frameno={frameno})")
+    logger.debug("fopen(filename=%s,frameno=%s)", filename, frameno)
 
     image = fabio.open(filename)
     if frameno is None:
@@ -68,13 +68,13 @@ def open_frame(filename, frameno):
 
     if frameno >= npsdframes:
         logger.warning(
-            f"Psd frame {frameno} out of range: 0 <= {frameno} < {npsdframes}"
+            "Psd frame %s out of range: 0 <= %s < %s", frameno, frameno, npsdframes
         )
 
     if frameno < 0:
         if -frameno > nerrorframes:
             logger.warning(
-                f"Error frame {frameno} out of range: {-nerrorframes} <= {frameno} < 0 "
+                "Error frame %s out of range: %s <= %s < 0 ", frameno, -nerrorframes, frameno
             )
         frameno += nframes
 
@@ -153,7 +153,7 @@ def check_edf_frames(cls, filename, avglist=None, keylist=None):
         fmean = fsum / counts
 
         logger.debug(
-            f"filename={filename},frameno={frameno},sum={fsum},counts={counts},fmean={fmean}"
+            "filename=%s,frameno=%s,sum=%s,counts=%s,fmean=%s", filename, frameno, fsum, counts, fmean
         )
 
         # read known mean value from avglist
@@ -177,11 +177,11 @@ def check_edf_frames(cls, filename, avglist=None, keylist=None):
 
             if key in frame.header:
                 logger.debug(
-                    f"filename={filename}, frameno={frameno}: '{key}' = {frame.header[key]}"
+                    "filename=%s, frameno=%s: '%s' = %s", filename, frameno, key, frame.header[key]
                 )
             else:
                 logger.debug(
-                    f"filename={filename}, frameno={frameno}: '{key}' = None"
+                    "filename=%s, frameno=%s: '%s' = None", filename, frameno, key
                 )
 
             cls.assertIn(
@@ -209,7 +209,7 @@ def check_edf_frames(cls, filename, avglist=None, keylist=None):
         fmean = sum / counts
 
         logger.debug(
-            f"filename={filename},frameno={frameno},sum={fsum},counts={counts},fmean={fmean}"
+            "filename=%s,frameno=%s,sum=%s,counts=%s,fmean=%s", filename, frameno, fsum, counts, fmean
         )
 
         # read known mean value from avglist
@@ -234,11 +234,11 @@ def check_edf_frames(cls, filename, avglist=None, keylist=None):
 
             if key in frame.header:
                 logger.debug(
-                    f"filename={filename},frameno={frameno}: key='{key}'"
+                    "filename=%s,frameno=%s: key='%s'", filename, frameno, key
                 )
             else:
                 logger.debug(
-                    f"filename={filename},frameno={frameno}: key=None"
+                    "filename=%s,frameno=%s: key=None", filename, frameno
                 )
 
             cls.assertIn(

@@ -126,6 +126,7 @@ select = [
     "I001",                  # sorted imports
     "PIE810",                # startswith called with a tuple
     "LOG015",                # no call on the root logger
+    "G001", "G002", "G003", "G004",  # lazy %-style logging arguments, no pre-formatted messages
     "G201", "G202",          # logger.exception over error(exc_info=True)
     "EXE",                   # shebang and executable-bit consistency (see ignore)
     "PLE",                   # pylint errors (format-string and raise misuse)

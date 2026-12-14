@@ -148,7 +148,7 @@ class ExternalCompressors:
                     if "usage" not in lines.lower():
                         commandline = None
                 except (subprocess.CalledProcessError, WindowsError) as err:
-                    logger.debug(f"No `{commandline[0]}` utility found: {err}")
+                    logger.debug("No `%s` utility found: %s", commandline[0], err)
                     commandline = None
             self.compressors[key] = commandline
         return self.compressors[key]
@@ -196,11 +196,11 @@ def decGzip(stream):
                 )
                 uncompessed, err = sub.communicate(input=stream)
                 logger.debug(
-                    f"Gzip subprocess ended with {sub.wait()} err= {err}; I got {len(uncompessed)} bytes back"
+                    "Gzip subprocess ended with %s err= %s; I got %s bytes back", sub.wait(), err, len(uncompessed)
                 )
             except OSError as error:
                 logger.warning(
-                    f"Unable to use the subprocess gzip ({error}). Is gzip available? "
+                    "Unable to use the subprocess gzip (%s). Is gzip available? ", error
                 )
                 uncompessed = _python_gzip(stream)
         else:
@@ -288,7 +288,7 @@ def decByteOffset_cython(stream, size=None, dtype="int64"):
         from ..ext import byte_offset
     except ImportError as error:
         logger.error(
-            f"Failed to import byte_offset cython module, falling back on numpy method: {error}"
+            "Failed to import byte_offset cython module, falling back on numpy method: %s", error
         )
         return decByteOffset_numpy(stream, size, dtype=dtype)
     else:
@@ -354,7 +354,7 @@ def compByteOffset_cython(data):
         from ..ext import byte_offset
     except ImportError as error:
         logger.error(
-            f"Failed to import byte_offset cython module, falling back on numpy method: {error}"
+            "Failed to import byte_offset cython module, falling back on numpy method: %s", error
         )
         return compByteOffset_numpy(data)
     else:
