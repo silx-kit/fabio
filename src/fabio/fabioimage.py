@@ -869,6 +869,10 @@ class FabioImage(_FabioArray):
             fileObject = self._compressed_stream(
                 fname, None, fabioutils.ZstdFile, mode
             )
+        elif comp_type.lower() in (".lzo", b".lzo"):
+            if mode not in ("r", "rb"):
+                raise OSError("Writing LZO-compressed images is not supported")
+            fileObject = fabioutils._open_lzo_image(fname)
         elif comp_type.lower() in (".7z", b".7z"):
             if mode not in ("r", "rb"):
                 raise OSError("Writing 7z image archives is not supported")

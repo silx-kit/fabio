@@ -49,6 +49,9 @@ Open an image
   >>> obj.data
   array([...])
 
+FabIO reads LZO-compressed images (``.lzo``) when the ``lzop`` command is
+available on ``PATH``.
+
 Save an image (ex: EDF)
 .......................
 

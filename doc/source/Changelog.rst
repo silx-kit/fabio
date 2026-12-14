@@ -1,9 +1,9 @@
 Changelog
 =========
 
-FabIO-2026.11.0 (unreleased):
+FabIO-2026.12.0 (unreleased):
 .............................
-
+- Read LZO-compressed detector images when lzop is available (#648)
 - Support reading SAXSLAB Ganesha TIFF metadata (#336)
 - Support transparent XZ compression of image files (#648)
 - Support transparent Zstandard compression of image files (#648)
