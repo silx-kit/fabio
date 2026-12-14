@@ -170,7 +170,7 @@ class ExternalResources:
         :param: relative name of the file.
         :return: full path of the locally saved file.
         """
-        logger.debug(f"ExternalResources.getfile('{filename}')")
+        logger.debug("ExternalResources.getfile('%s')", filename)
 
         if not self._initialized:
             self._initialize_data()
@@ -190,7 +190,7 @@ class ExternalResources:
                     time.sleep(1)
                 else:
                     logger.warning(
-                        f"Timeout! Filename {filename} not present in all_data:{os.linesep}{json.dumps(self.all_data, indent=2)}"
+                        "Timeout! Filename %s not present in all_data:%s%s", filename, os.linesep, json.dumps(self.all_data, indent=2)
                     )
                     os.remove(fullfilename)
                     return self.getfile(filename)
@@ -200,16 +200,16 @@ class ExternalResources:
                 with self.lock, open(fullfilename, mode="rb") as fd:
                     h.update(fd.read())
             except filelock.Timeout:
-                logger.error(f"Unable to lock to read {filename} file")
+                logger.error("Unable to lock to read %s file", filename)
 
             if h.hexdigest() != self.all_data[filename]:
-                logger.warning(f"Detected corrupted file {fullfilename} !")
+                logger.warning("Detected corrupted file %s !", fullfilename)
                 self.all_data.pop(filename)
                 os.unlink(fullfilename)
                 return self.getfile(filename)
         else:
             logger.debug(
-                f"Trying to download file {filename}, timeout set to {self.timeout}s",
+                "Trying to download file %s, timeout set to %ss", filename, self.timeout,
             )
             dictProxies = {}
             if "http_proxy" in os.environ:
@@ -223,7 +223,7 @@ class ExternalResources:
             else:
                 opener = urllib.request.urlopen
 
-            logger.debug(f"wget {self.url_base}/{filename}")
+            logger.debug("wget %s/%s", self.url_base, filename)
             try:
                 # The response must be closed explicitly: relying on the garbage
                 # collector triggers a `ResourceWarning` (unclosed socket).
@@ -231,7 +231,7 @@ class ExternalResources:
                     f"{self.url_base}/{filename}", data=None, timeout=self.timeout
                 ) as response:
                     data = response.read()
-                logger.info(f"File {filename} successfully downloaded.")
+                logger.info("File %s successfully downloaded.", filename)
             except urllib.error.URLError as err:
                 if isinstance(err, urllib.error.HTTPError):
                     err.close()  # an HTTPError holds the (unread) response
@@ -251,7 +251,7 @@ class ExternalResources:
                 with self.lock, open(fullfilename, mode="wb") as outfile:
                     outfile.write(data)
             except filelock.Timeout:
-                logger.error(f"Unable to lock to write {filename} file.")
+                logger.error("Unable to lock to write %s file.", filename)
             except OSError:
                 raise OSError(f"unable to write downloaded \
                     data into {filename} file.")
@@ -398,7 +398,7 @@ class ExternalResources:
                 with self.lock, open(fullfilename_bz2, "rb") as fd:
                         data = fd.read()
             except filelock.Timeout:
-                logger.error(f"Unable to obtain lock to read {bzip2name} file.")
+                logger.error("Unable to obtain lock to read %s file.", bzip2name)
 
             decompressed = bz2.decompress(data)
 
@@ -407,7 +407,7 @@ class ExternalResources:
                     with self.lock, open(fullfilename_raw, "wb") as fd:
                             fd.write(decompressed)
                 except filelock.Timeout:
-                    logger.error(f"Unable to obtain lock to write {basename} file.")
+                    logger.error("Unable to obtain lock to write %s file.", basename)
                 except OSError:
                     raise OSError(f"Unable to write decompressed data to disk at {self.data_home}")
                 else:
@@ -420,7 +420,7 @@ class ExternalResources:
                     with self.lock, gzip.open(fullfilename_gz, "wb") as fd:
                             fd.write(decompressed)
                 except filelock.Timeout:
-                    logger.error(f"Unable to obtain lock to write {gzipname} file.")
+                    logger.error("Unable to obtain lock to write %s file.", gzipname)
                 except OSError as err:
                     raise OSError(f"Unable to write gzipped data to disk at {self.data_home}: {err}")
                 else:
@@ -439,6 +439,6 @@ class ExternalResources:
             imgs = self.all_data.keys()
         res = []
         for fn in imgs:
-            logger.info(f"Downloading from silx.org: {fn}")
+            logger.info("Downloading from silx.org: %s", fn)
             res.append(self.getfile(fn))
         return res

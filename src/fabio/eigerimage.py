@@ -48,13 +48,13 @@ __date__ = "27/10/2025"
 
 import logging
 import posixpath
+from typing import ClassVar
 
 import numpy
 
 from .fabioimage import FabioImage
 from .fabioutils import NotGoodReader
 from .nexus import Nexus
-from typing import ClassVar
 
 try:
     import h5py

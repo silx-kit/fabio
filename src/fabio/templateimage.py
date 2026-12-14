@@ -75,11 +75,11 @@ __copyright__ = "Institut"
 __date__ = "09/02/2023"
 
 import logging
+from typing import ClassVar
 
 import numpy
 
 from .fabioimage import FabioImage
-from typing import ClassVar
 
 logger = logging.getLogger(__name__)
 

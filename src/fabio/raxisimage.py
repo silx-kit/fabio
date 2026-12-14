@@ -43,12 +43,12 @@ __date__ = "17/06/2026"
 import logging
 import os
 import struct
+from typing import ClassVar
 
 import numpy
 
 from .fabioimage import FabioImage
 from .fabioutils import OrderedDict
-from typing import ClassVar
 
 logger = logging.getLogger(__name__)
 

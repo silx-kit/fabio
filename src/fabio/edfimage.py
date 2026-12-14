@@ -56,6 +56,7 @@ import os
 import re
 import string
 from collections import namedtuple
+from typing import ClassVar
 
 import numpy
 
@@ -64,7 +65,6 @@ from . import fabioimage, fabioutils
 from .compression import decBzip2, decGzip, decZlib
 from .fabioutils import ENDIANNESS, OrderedDict, isAscii, nice_int, toAscii
 from .utils import deprecation
-from typing import ClassVar
 
 logger = logging.getLogger(__name__)
 
@@ -219,7 +219,7 @@ class EdfFrame(fabioimage.FabioFrame):
                             index = int(sidx)
                         except ValueError:
                             logger.error(
-                                f"Unable converting index of {key} to integer."
+                                "Unable converting index of %s to integer.", key
                             )
                         else:
                             rank = max(rank, index)
@@ -266,7 +266,7 @@ class EdfFrame(fabioimage.FabioFrame):
                     dimi = nice_int(header[capsHeader[strDim]])
                 except ValueError:
                     logger.error(
-                        f"Unable converting value of {capsHeader[strDim]} to integer: {header[capsHeader[strDim]]}"
+                        "Unable converting value of %s to integer: %s", capsHeader[strDim], header[capsHeader[strDim]]
                     )
             else:
                 if irank == 1:
@@ -438,14 +438,14 @@ class EdfFrame(fabioimage.FabioFrame):
                        the data must be truncated.
                     """
                     logger.warning(
-                        f"Malformed file: The physical size of the binary block {self.blobsize} is too small {calcsize}. This and the following frames could be broken."
+                        "Malformed file: The physical size of the binary block %s is too small %s. This and the following frames could be broken.", self.blobsize, calcsize
                     )
             else:
                 if self.bfsize < calcsize:
                     """The size of the binary file is smaller than expected.
                     """
                     logger.warning(
-                        f"The size available in the binary file {self.bfsize} is smaller than required {calcsize}."
+                        "The size available in the binary file %s is smaller than required %s.", self.bfsize, calcsize
                     )
 
         if self.size is None:
@@ -518,12 +518,12 @@ class EdfFrame(fabioimage.FabioFrame):
             missing = list(MINIMUM_KEYS - capsKeys)
 
         if len(missing) > 0:
-            msg = "EDF file {}{} misses mandatory keys: {} "
+            msg = "EDF file %s%s misses mandatory keys: %s "
             if self.index is not None:
                 frame = f" (frame {self.index:d})"
             else:
                 frame = ""
-            logger.info(msg.format(filename, frame, " ".join(missing)))
+            logger.info(msg, filename, frame, " ".join(missing))
         return len(missing) == 0
 
     def _unpack(self):
@@ -1233,7 +1233,7 @@ class EdfImage(fabioimage.FabioImage):
                 # This is a general block
                 if self.generalframe is not None:
                     logger.warning(
-                        f"_readheader: Overwriting an existing general frame (file={frame.file},frame={frame._index})."
+                        "_readheader: Overwriting an existing general frame (file=%s,frame=%s).", frame.file, frame._index
                     )
                 self.generalframe = frame
             else:

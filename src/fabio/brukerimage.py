@@ -53,12 +53,12 @@ import logging
 import os
 import time
 from math import ceil
+from typing import ClassVar
 
 import numpy
 
 from .fabioimage import FabioImage
 from .fabioutils import StringTypes, pad
-from typing import ClassVar
 
 logger = logging.getLogger(__name__)
 

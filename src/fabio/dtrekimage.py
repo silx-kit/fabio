@@ -39,12 +39,12 @@ Authors: Henning O. Sorensen & Erik Knudsen
 
 import logging
 import re
+from typing import ClassVar
 
 import numpy
 
 from .fabioimage import FabioImage
 from .fabioutils import ENDIANNESS
-from typing import ClassVar
 
 logger = logging.getLogger(__name__)
 

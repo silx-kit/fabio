@@ -40,6 +40,7 @@ __copyright__ = "2015-2026 ESRF"
 __licence__ = "MIT"
 
 import os
+
 import numpy
 from matplotlib.figure import Figure
 from qtpy import QtCore as qtc

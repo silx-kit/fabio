@@ -49,6 +49,7 @@ __date__ = "17/06/2026"
 import logging
 import struct
 import time
+from typing import ClassVar
 
 import numpy
 from numpy import deg2rad, rad2deg
@@ -56,7 +57,6 @@ from numpy import deg2rad, rad2deg
 from .compression import compTY1, decTY1
 from .fabioimage import FabioImage
 from .fabioutils import to_str
-from typing import ClassVar
 
 logger = logging.getLogger(__name__)
 

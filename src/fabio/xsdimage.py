@@ -38,11 +38,11 @@ __copyright__ = "European Synchrotron Radiation Facility, Grenoble, France"
 import base64
 import hashlib
 import logging
+from typing import ClassVar
 
 import numpy
 
 from .fabioimage import FabioImage
-from typing import ClassVar
 
 logger = logging.getLogger(__name__)
 

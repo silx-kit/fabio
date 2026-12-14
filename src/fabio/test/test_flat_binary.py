@@ -34,11 +34,11 @@ testsuite by Jerome Kieffer (Jerome.Kieffer@esrf.eu)
 import logging
 import os
 import unittest
+from typing import ClassVar
 
 import fabio
 
 from .utilstest import UtilsTest
-from typing import ClassVar
 
 logger = logging.getLogger(__name__)
 

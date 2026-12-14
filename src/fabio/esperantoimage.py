@@ -32,12 +32,12 @@ __date__ = "21/08/2026"
 import io
 import logging
 from collections import OrderedDict
+from typing import ClassVar
 
 import numpy
 
 from .compression import agi_bitfield
 from .fabioimage import FabioImage
-from typing import ClassVar
 
 logger = logging.getLogger(__name__)
 
@@ -167,7 +167,7 @@ class EsperantoImage(FabioImage):
             self.HEADER_LINES = int(words[5])
         except Exception as err:
             raise RuntimeError(f"Unable to determine header size: {err}")
-        assert self.HEADER_WIDTH == int(words[8]), "Line length match"
+        assert int(words[8]) == self.HEADER_WIDTH, "Line length match"
         self.header["ESPERANTO FORMAT"] = " ".join(words[2:])
         self.header["format"] = int(words[2])
 

@@ -148,7 +148,7 @@ def decompress(comp_frame, dimensions):
     # read data components (row indices are ignored)
     data_size = unpack("<I", comp_frame[:4])
     if len(comp_frame) + 4 < data_size:
-        raise IOError("Truncated data")
+        raise OSError("Truncated data")
     data_block = BytesIO(comp_frame[4:])
     logger.debug(
         "Size of binary data block: %d with image size: %s, compression ratio: %.3fx",

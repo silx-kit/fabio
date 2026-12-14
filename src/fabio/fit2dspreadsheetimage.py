@@ -32,11 +32,11 @@ Read the fit2d ascii image output
 """
 
 import logging
+from typing import ClassVar
 
 import numpy
 
 from .fabioimage import FabioImage
-from typing import ClassVar
 
 _logger = logging.getLogger(__name__)
 

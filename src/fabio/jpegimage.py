@@ -39,9 +39,10 @@ try:
     from PIL import Image
 except ImportError:
     Image = None
+from typing import ClassVar
+
 from .fabioimage import FabioImage
 from .utils import pilutils
-from typing import ClassVar
 
 logger = logging.getLogger(__name__)
 

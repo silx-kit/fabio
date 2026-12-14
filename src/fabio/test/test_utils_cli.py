@@ -82,7 +82,7 @@ class TestCli(unittest.TestCase):
         try:
             soft, hard = resource.getrlimit(resource.RLIMIT_NOFILE)
         except Exception as err:
-            logger.error(f"{type(err)}: {err}")
+            logger.error("%s: %s", type(err), err)
         if counters.get(logging.warning) == 0:
             self.assertEqual(soft, hard, "soft limits have been increased to hard ones")
         else:

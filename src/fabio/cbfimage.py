@@ -193,7 +193,7 @@ class CbfImage(FabioImage):
             if item not in self.header:
                 missing.append(item)
         if missing:
-            logger.info("Mandatory keys missing in CBF file: " + ", ".join(missing))
+            logger.info("Mandatory keys missing in CBF file: %s", ", ".join(missing))
         # Compute image size
         try:
             slow = int(self.header["X-Binary-Size-Fastest-Dimension"])

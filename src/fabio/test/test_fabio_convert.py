@@ -11,8 +11,8 @@
 Test for fabio-convert
 """
 
-import logging
 import hashlib
+import logging
 import os.path
 import shutil
 import subprocess

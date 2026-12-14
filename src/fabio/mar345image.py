@@ -54,6 +54,7 @@ __licence__ = "MIT"
 import logging
 import struct
 import time
+from typing import ClassVar
 
 import numpy
 
@@ -62,7 +63,6 @@ import fabio
 from .compression import compPCK, decPCK
 from .fabioimage import FabioImage
 from .fabioutils import ENDIANNESS
-from typing import ClassVar
 
 logger = logging.getLogger(__name__)
 
@@ -145,7 +145,7 @@ class Mar345Image(FabioImage):
         else:
             h["Format"] = "compressed"
             logger.warning(
-                "image format could not be determined" + "- assuming compressed mar345"
+                "image format could not be determined - assuming compressed mar345"
             )
         # collection mode
         h["Mode"] = {0: "Dose", 1: "Time"}[
@@ -179,7 +179,7 @@ class Mar345Image(FabioImage):
         if b"mar research" not in data:
             logger.warning(
                 'the string "mar research" should be in '
-                + "bytes 65-76 of the header but was not"
+                "bytes 65-76 of the header but was not"
             )
             start = 128
         else:

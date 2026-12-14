@@ -30,6 +30,7 @@
 import logging
 import os
 import unittest
+from typing import ClassVar
 
 import numpy
 
@@ -37,7 +38,6 @@ import fabio.lambdaimage
 from fabio.openimage import openimage
 
 from ..utilstest import UtilsTest
-from typing import ClassVar
 
 logger = logging.getLogger(__name__)
 

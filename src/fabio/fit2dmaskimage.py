@@ -40,11 +40,11 @@ __date__ = "15/06/2026"
 
 import io
 import struct
+from typing import ClassVar
 
 import numpy
 
 from .fabioimage import FabioImage
-from typing import ClassVar
 
 
 class Fit2dMaskImage(FabioImage):

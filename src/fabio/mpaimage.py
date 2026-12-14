@@ -34,11 +34,11 @@ mpaimage can read ascii and binary .mpa (multiwire) files
 """
 
 import logging
+from typing import ClassVar
 
 import numpy
 
 from .fabioimage import FabioImage, OrderedDict
-from typing import ClassVar
 
 logger = logging.getLogger(__name__)
 

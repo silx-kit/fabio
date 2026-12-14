@@ -48,7 +48,7 @@ class TestFailingFiles(unittest.TestCase):
     @classmethod
     def createResources(cls, directory):
         cls.txt_filename = os.path.join(directory, "test.txt")
-        with open(cls.txt_filename, "w+t") as f:
+        with open(cls.txt_filename, "w+") as f:
             f.write("Kikoo")
 
         cls.bad_edf_filename = os.path.join(directory, "bad_edf.edf")
