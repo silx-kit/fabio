@@ -36,10 +36,10 @@ __date__ = "27/10/2025"
 __status__ = "production"
 
 import argparse
-from contextlib import nullcontext
 import logging
 import os
 import sys
+from contextlib import nullcontext
 
 import fabio
 from fabio import fabioformats, fabioutils

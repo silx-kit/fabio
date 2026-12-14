@@ -47,9 +47,10 @@ try:
     import h5py
 except ImportError:
     h5py = None
+from typing import ClassVar
+
 from .fabioimage import FabioImage
 from .fabioutils import NotGoodReader
-from typing import ClassVar
 
 try:
     from .ext import dense as cython_densify

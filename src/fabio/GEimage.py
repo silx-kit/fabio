@@ -39,6 +39,7 @@ __licence__ = "MIT"
 
 import io
 import struct
+from typing import ClassVar
 
 import numpy
 
@@ -46,7 +47,6 @@ from .edfimage import EdfImage
 from .fabioimage import FabioImage
 from .fabioutils import next_filename, previous_filename
 from .openimage import MAGIC_NUMBERS
-from typing import ClassVar
 
 EDF_MAGIC_NUMBERS = [(x, y) for x, y in MAGIC_NUMBERS if y == "edf"]
 

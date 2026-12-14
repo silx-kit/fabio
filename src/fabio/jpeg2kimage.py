@@ -44,10 +44,11 @@ try:
     import glymur
 except ImportError:
     glymur = None
+from typing import ClassVar
+
 from .fabioimage import FabioImage
 from .fabioutils import OrderedDict
 from .utils import pilutils
-from typing import ClassVar
 
 logger = logging.getLogger(__name__)
 

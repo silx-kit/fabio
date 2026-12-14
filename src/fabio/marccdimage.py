@@ -49,9 +49,9 @@ JPW : Use a parser in case of typos (sorry?)
 # special header
 import logging
 import struct
+from typing import ClassVar
 
 from .tifimage import TifImage
-from typing import ClassVar
 
 logger = logging.getLogger(__name__)
 

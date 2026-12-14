@@ -35,11 +35,11 @@
 import logging
 import os
 import unittest
+from typing import ClassVar
 
 from fabio.GEimage import GEimage
 
 from ..utilstest import UtilsTest
-from typing import ClassVar
 
 logger = logging.getLogger(__name__)
 

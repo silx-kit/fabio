@@ -1,9 +1,9 @@
 """SAXSLAB Ganesha TIFF metadata regression tests (#336)."""
 
 import io
-from pathlib import Path
 import tempfile
 import unittest
+from pathlib import Path
 from unittest import mock
 
 import numpy

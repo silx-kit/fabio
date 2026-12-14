@@ -35,11 +35,11 @@ __copyright__ = "2016-2016 European Synchrotron Radiation Facility"
 __date__ = "27/10/2025"
 
 import logging
+from typing import ClassVar
 
 import numpy
 
 from .fabioimage import FabioImage, OrderedDict
-from typing import ClassVar
 
 logger = logging.getLogger(__name__)
 

@@ -36,6 +36,7 @@ Portable diffraction images viewer/converter
 # ----------------------------------------------------------------------
 import numpy
 from qtpy import QtWidgets as qt
+from qtpy.QtCore import QRect, Qt
 from qtpy.QtWidgets import (
     QDialog,
     QDialogButtonBox,
@@ -43,7 +44,6 @@ from qtpy.QtWidgets import (
     QLabel,
     QMessageBox,
 )
-from qtpy.QtCore import QRect, Qt
 
 numpy.seterr(divide="ignore")
 output_format = [

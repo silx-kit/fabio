@@ -36,13 +36,13 @@ __date__ = "27/10/2025"
 
 import datetime
 import logging
+from typing import ClassVar
 from xml.dom.minidom import parseString
 
 import numpy as np
 from numpy.polynomial.polynomial import polyval
 
 from .fabioimage import FabioImage
-from typing import ClassVar
 
 logger = logging.getLogger(__name__)
 

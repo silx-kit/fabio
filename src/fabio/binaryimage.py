@@ -45,11 +45,11 @@ __date__ = "13/03/2026"
 
 import io
 import logging
+from typing import ClassVar
 
 import numpy
 
 from .fabioimage import FabioImage
-from typing import ClassVar
 
 logger = logging.getLogger(__name__)
 

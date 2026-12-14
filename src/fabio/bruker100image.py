@@ -56,12 +56,12 @@ import logging
 import os
 import time
 from math import ceil
+from typing import ClassVar
 
 import numpy
 
 from .brukerimage import BrukerImage
 from .fabioutils import StringTypes, pad
-from typing import ClassVar
 
 logger = logging.getLogger(__name__)
 

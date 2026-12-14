@@ -45,6 +45,7 @@ import collections
 import logging
 import os.path
 import sys
+from typing import ClassVar
 
 import fabio
 
@@ -52,7 +53,6 @@ from .fabioimage import FabioImage
 from .fabioutils import FilenameObject, next_filename
 from .openimage import openimage
 from .utils import deprecation
-from typing import ClassVar
 
 logger = logging.getLogger(__name__)
 
@@ -651,8 +651,8 @@ class FileSeries(FabioImage):
             infinite loop.
         """
         if self.__filename_generator is not None:
-            for next_filename in self.__filename_generator:
-                self.__filenames.append(next_filename)
+            for filename in self.__filename_generator:
+                self.__filenames.append(filename)
             self.__filename_generator = None
 
     def __get_filename(self, file_number):

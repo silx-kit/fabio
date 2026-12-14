@@ -36,6 +36,7 @@ __date__ = "12/03/2026"
 
 
 import io
+
 import matplotlib
 import numpy
 from qtpy import API as BINDING
@@ -71,7 +72,7 @@ class DefaultTickFormatter(_ScalarFormatter):
         self.set_scientific(True)
         self.create_dummy_axis()
 
-    if _MATPLOTLIB_VERSION < Version("3.1.0"):
+    if Version("3.1.0") > _MATPLOTLIB_VERSION:
 
         def format_ticks(self, values):
             self.set_locs(values)
@@ -89,7 +90,7 @@ def qFontToFontProperties(font: QFont):
     """Convert a QFont to a matplotlib FontProperties"""
     weightFactor = 10 if BINDING == "PyQt5" else 1
     families = [font.family(), font.defaultFamily()]
-    if _MATPLOTLIB_VERSION >= Version("3.6.0"):
+    if Version("3.6.0") <= _MATPLOTLIB_VERSION:
         # Prevent 'Font family not found' warnings
         availableNames = font_manager.get_font_names()
         families = [f for f in families if f in availableNames]

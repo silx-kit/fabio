@@ -40,11 +40,11 @@ Information about the file format from Masakatzu Kobayashi is highly appreciated
 """
 
 import logging
+from typing import ClassVar
 
 import numpy
 
 from .fabioimage import FabioImage
-from typing import ClassVar
 
 logger = logging.getLogger(__name__)
 

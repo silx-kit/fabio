@@ -54,6 +54,7 @@ __licence__ = "MIT"
 import logging
 import struct
 import time
+from typing import ClassVar
 
 import numpy
 
@@ -62,7 +63,6 @@ import fabio
 from .compression import compPCK, decPCK
 from .fabioimage import FabioImage
 from .fabioutils import ENDIANNESS
-from typing import ClassVar
 
 logger = logging.getLogger(__name__)
 

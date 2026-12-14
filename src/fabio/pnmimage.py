@@ -49,11 +49,11 @@ __status__ = "stable"
 
 import io
 import logging
+from typing import ClassVar
 
 import numpy
 
 from .fabioimage import FabioImage
-from typing import ClassVar
 
 logger = logging.getLogger(__name__)
 SUBFORMATS = (b"P1", b"P2", b"P3", b"P4", b"P5", b"P6", b"P7")

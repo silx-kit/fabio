@@ -37,11 +37,11 @@ import io
 import logging
 import os
 import string
+from typing import ClassVar
 
 import numpy
 
 from .fabioimage import FabioImage
-from typing import ClassVar
 
 logger = logging.getLogger(__name__)
 

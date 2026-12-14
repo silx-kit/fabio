@@ -36,6 +36,7 @@ import logging
 import os
 import shutil
 import unittest
+from typing import ClassVar
 
 import numpy
 
@@ -45,7 +46,6 @@ from ...edfimage import edfimage
 from ...fabioutils import BZ2File, GzipFile
 from ..testutils import LoggingValidator
 from ..utilstest import UtilsTest
-from typing import ClassVar
 
 logger = logging.getLogger(__name__)
 

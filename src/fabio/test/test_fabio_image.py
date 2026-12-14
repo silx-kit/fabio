@@ -40,7 +40,8 @@ from unittest import mock
 
 import numpy
 
-from .. import fabioutils, open as openimage, open_series
+from .. import fabioutils, open_series
+from .. import open as openimage
 from ..cbfimage import CbfImage
 from ..edfimage import EdfImage
 from ..fabioimage import FabioImage

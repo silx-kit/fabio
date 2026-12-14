@@ -56,6 +56,7 @@ import os
 import re
 import string
 from collections import namedtuple
+from typing import ClassVar
 
 import numpy
 
@@ -64,7 +65,6 @@ from . import fabioimage, fabioutils
 from .compression import decBzip2, decGzip, decZlib
 from .fabioutils import ENDIANNESS, OrderedDict, isAscii, nice_int, toAscii
 from .utils import deprecation
-from typing import ClassVar
 
 logger = logging.getLogger(__name__)
 

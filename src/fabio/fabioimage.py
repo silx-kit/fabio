@@ -48,6 +48,7 @@ import os
 import sys
 import tempfile
 import weakref
+from typing import ClassVar
 
 import numpy
 
@@ -55,7 +56,6 @@ from . import converters, fabioutils
 from .compression import COMPRESSORS
 from .fabioutils import ENDIANNESS, OrderedDict
 from .utils import deprecation, pilutils
-from typing import ClassVar
 
 logger = logging.getLogger(__name__)
 

@@ -42,12 +42,12 @@ __copyright__ = "Jérôme Kieffer"
 __date__ = "27/10/2025"
 
 import logging
+from typing import ClassVar
 
 import numpy
 
 from .fabioimage import FabioImage
 from .fabioutils import next_filename, previous_filename
-from typing import ClassVar
 
 logger = logging.getLogger(__name__)
 

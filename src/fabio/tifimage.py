@@ -48,12 +48,12 @@ __status__ = "stable"
 
 import logging
 import time
+from typing import ClassVar
 
 import numpy
 
 from . import TiffIO, fabioimage
 from .utils import pilutils
-from typing import ClassVar
 
 logger = logging.getLogger(__name__)
 

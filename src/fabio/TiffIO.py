@@ -602,8 +602,8 @@ class TiffIO:
     def _readImage(self, nImage, **kw):
         logger.debug("Reading image %d", nImage)
         close = kw.get("close", True)
-        rowMin = kw.get("rowMin", None)
-        rowMax = kw.get("rowMax", None)
+        rowMin = kw.get("rowMin")
+        rowMax = kw.get("rowMax")
         if nImage in self._imageDataCacheIndex:
             logger.debug("Reading image data from cache")
             return self._imageDataCache[self._imageDataCacheIndex.index(nImage)]

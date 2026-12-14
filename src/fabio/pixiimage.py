@@ -40,12 +40,12 @@ __date__ = "27/10/2025"
 
 import logging
 import os
+from typing import ClassVar
 
 import numpy
 
 from . import fabioimage
 from .fabioutils import next_filename, previous_filename
-from typing import ClassVar
 
 logger = logging.getLogger(__name__)
 

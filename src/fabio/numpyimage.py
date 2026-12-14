@@ -32,11 +32,11 @@ __copyright__ = "ESRF"
 __date__ = "15/06/2026"
 
 import logging
+from typing import ClassVar
 
 import numpy
 
 from . import fabioimage
-from typing import ClassVar
 
 logger = logging.getLogger(__name__)
 

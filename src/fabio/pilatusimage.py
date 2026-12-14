@@ -31,9 +31,9 @@ __date__ = "03/04/2020"
 
 import logging
 import re
+from typing import ClassVar
 
 from . import tifimage
-from typing import ClassVar
 
 _logger = logging.getLogger(__name__)
 
