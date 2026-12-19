@@ -128,7 +128,7 @@ class Mar345Image(FabioImage):
             fs = "<i"
             self.byteorder = ENDIANNESS.LITTLE
         else:
-            self.byte_order = ENDIANNESS.BIG
+            self.byteorder = ENDIANNESS.BIG
             fs = ">i"
 
         # image dimensions
@@ -221,7 +221,7 @@ class Mar345Image(FabioImage):
                 logger.debug("reading: %s %s", n[0], n[1])
                 h[n[0]] = n[1].strip()
                 continue
-            if n[0] in ("FORMAT"):
+            if n[0] == "FORMAT":
                 (h["DIM"], h["FORMAT_TYPE"], h["NO_PIXELS"]) = n[1].split()
                 continue
             if n[0] in (
