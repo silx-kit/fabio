@@ -31,13 +31,16 @@
 28/11/2014
 """
 
+import io
 import logging
 import os
+import struct
 import unittest
 
 import numpy
 
 import fabio
+from fabio.fabioutils import ENDIANNESS
 from fabio.mar345image import mar345image
 
 from ..utilstest import UtilsTest
@@ -221,10 +224,74 @@ class TestMar345(unittest.TestCase):
         self.assertEqual(ok.max(), 0, "Compression Cython decompression Cython")
 
 
+class TestMar345Header(unittest.TestCase):
+    @staticmethod
+    def _build_synthetic_header(byteorder_prefix: str = "<", extra_lines: bytes = b"") -> io.BytesIO:
+        bin_hdr = struct.pack(
+            f"{byteorder_prefix}16i",
+            1234,
+            2300,
+            0,
+            1,
+            0,
+            2300 * 2300,
+            150,
+            150,
+            1000,
+            200000,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+        )
+        ascii_hdr = (
+            b"mar research\n"
+            b"PROGRAM         mar345\n"
+            b"FORMAT          2300 PCK 5290000\n"
+            + extra_lines
+            + b"END OF HEADER\n"
+        )
+        body = bin_hdr + ascii_hdr
+        return io.BytesIO(body + b"\x00" * (4096 - len(body)))
+
+    def test_readheader_exact_format_key(self):
+        img = mar345image()
+        stream = self._build_synthetic_header(
+            extra_lines=(
+                b"FORM            custom\n"
+                b"MAT             999 BAD 0\n"
+                b"AT              1\n"
+                b"OR              2\n"
+            )
+        )
+        hdr = img._readheader(stream)
+        self.assertEqual(hdr["DIM"], "2300")
+        self.assertEqual(hdr["FORMAT_TYPE"], "PCK")
+        self.assertEqual(hdr["NO_PIXELS"], "5290000")
+        self.assertEqual(img.byteorder, ENDIANNESS.LITTLE)
+
+    def test_readheader_big_endian_byteorder(self):
+        img = mar345image()
+        img._readheader(self._build_synthetic_header(byteorder_prefix="<"))
+        self.assertEqual(img.byteorder, ENDIANNESS.LITTLE)
+
+        stream = self._build_synthetic_header(byteorder_prefix=">")
+        hdr = img._readheader(stream)
+        self.assertEqual(img.byteorder, ENDIANNESS.BIG)
+        self.assertFalse(hasattr(img, "byte_order"))
+        self.assertEqual(hdr["NumPixels"], str(2300 * 2300))
+        self.assertEqual(hdr["Mode"], "Dose")
+        self.assertEqual(hdr["FORMAT_TYPE"], "PCK")
+        self.assertEqual(img._shape, (2300, 2300))
+
+
 def suite():
     loadTests = unittest.defaultTestLoader.loadTestsFromTestCase
     testsuite = unittest.TestSuite()
     testsuite.addTest(loadTests(TestMar345))
+    testsuite.addTest(loadTests(TestMar345Header))
     return testsuite
 
 

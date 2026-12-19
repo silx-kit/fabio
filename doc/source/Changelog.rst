@@ -23,6 +23,7 @@ FabIO-2026.12.0 (unreleased):
 - Ruff linting upgraded to 0.17
 - Fix ``numpy.fix`` deprecation warning (NumPy ≥ 2.5) when densifying sparse images with integer dtype (#697)
 - Fix ``TiffIO.writeImage`` reopening and leaking the file when given a user-provided ``w+b`` stream (Python 3.15)
+- Fix ``mar345image`` header parsing: match the exact ``FORMAT`` key instead of substrings and set ``self.byteorder`` on big-endian headers
 - Supports Python 3.11 - 3.15
 
 FabIO-2026.6.0:
