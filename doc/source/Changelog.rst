@@ -9,6 +9,7 @@ FabIO-2026.12.0 (unreleased):
 - Support transparent Zstandard compression of image files (#648)
 - Read detector images from single-image 7z archives (#648)
 - Fix statistics and region sums on frames returned by ``get_frame`` and file series (#501)
+- Merge image frames into a new EDF or TIFF stack with ``fabio-convert --merge`` (#449)
 - Support splitting multi-frame images with ``fabio-convert --split`` (#449)
 - Repack cached bzip2 test data when its raw or gzip variants are missing (#153)
 - Speed up Fit2D mask reading and writing with NumPy bit packing (#216)
