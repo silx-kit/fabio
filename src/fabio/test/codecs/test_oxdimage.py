@@ -182,6 +182,27 @@ class TestOxdUnsigned(unittest.TestCase):
             os.unlink(dst)
 
 
+class TestOxdNegative(unittest.TestCase):
+    """The type of TY1-decompressed data must hold the minimum, not only the maximum"""
+
+    def test_negative(self):
+        filename = os.path.join(UtilsTest.tempdir, "oxd_negative.img")
+        for values, dtype in (
+            ([-128, 127], "int8"),
+            ([-129, 0], "int16"),
+            ([-32768, 32767], "int16"),
+            ([-32769, 100], "int32"),
+            ([-(2**31), -1], "int32"),
+        ):
+            with self.subTest(values=values):
+                data = numpy.array([values, values[::-1]], dtype=numpy.int32)
+                OXDimage(data=data).write(filename)
+                with fabio.open(filename) as img:
+                    numpy.testing.assert_array_equal(img.data, data)
+                    self.assertEqual(img.data.dtype, numpy.dtype(dtype))
+        os.unlink(filename)
+
+
 class TestConvert(unittest.TestCase):
     def setUp(self):
         self.fn = {}
@@ -209,6 +230,7 @@ def suite():
     testsuite.addTest(loadTests(TestOxdSame))
     testsuite.addTest(loadTests(TestOxdBig))
     testsuite.addTest(loadTests(TestOxdUnsigned))
+    testsuite.addTest(loadTests(TestOxdNegative))
     testsuite.addTest(loadTests(TestConvert))
     return testsuite
 

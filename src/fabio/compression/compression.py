@@ -390,15 +390,14 @@ def decTY1(raw_8, raw_16=None, raw_32=None):
     if raw_32:
         data[exception32] = int32
     summed = data.cumsum()
-    smax = summed.max()
-    if smax > (2**31 - 1):
-        bytecode = "int64"
-    elif smax > (2**15 - 1):
-        bytecode = "int32"
-    elif smax > (2**7 - 1):
-        bytecode = "int16"
+    # Smallest signed integer type which holds both extrema
+    smin, smax = summed.min(), summed.max()
+    for bytecode in ("int8", "int16", "int32"):
+        info = numpy.iinfo(bytecode)
+        if info.min <= smin and smax <= info.max:
+            break
     else:
-        bytecode = "int8"
+        bytecode = "int64"
     return summed.astype(bytecode)
 
 
