@@ -385,10 +385,196 @@ class TestFabioConvert(unittest.TestCase):
         numpy.testing.assert_array_equal(numpy.load("output/stack_0002.npy"), arrays[2])
 
 
+class TestMerge449(unittest.TestCase):
+    def setUp(self):
+        from pathlib import Path
+        from tempfile import TemporaryDirectory
+        tmp = TemporaryDirectory()
+        self.addCleanup(tmp.cleanup)
+        self.folder = Path(tmp.name)
+        self.x = numpy.arange(12, dtype="int16").reshape(3, 4)
+        self.save("b.edf", 8)
+        self.save("a.edf", 1)
+
+    def save(self, name, value):
+        fabio.edfimage.EdfImage(self.x + value, {"Sample": str(value)}).write(str(self.folder / name))
+
+    def cli(self, *args, rc=0):
+        env = dict(os.environ, PYTHONPATH=os.pathsep.join(sys.path))
+        proc = subprocess.run(
+            [sys.executable, "-m", "fabio.app.convert", *map(str, args)],
+            cwd=self.folder, env=env, capture_output=True, text=True, check=False,
+        )
+        self.assertEqual(proc.returncode, rc, proc.stderr + proc.stdout)
+        self.assertEqual(list(self.folder.glob(".fabio-merge-*")), [])
+        return proc
+
+    def check_edf(self, expected, dest="out.edf"):
+        with fabio.open(str(self.folder / dest)) as out:
+            self.assertEqual(out.nframes, len(expected))
+            for i, (frame, (array, sample)) in enumerate(zip(out.frames(), expected)):
+                numpy.testing.assert_array_equal(frame.data, array, strict=True)
+                if sample is not None:
+                    self.assertEqual(frame.header["Sample"], sample)
+                self.assertEqual(frame.header["Image"], str(i))
+                self.assertEqual(frame.header["EDF_DataBlockID"], f"{i}.Image.Psd")
+
+    def test_merge_reverse_and_stack(self):
+        obj = fabio.edfimage.EdfImage(self.x + 3, {"Sample": "3"})
+        obj.append_frame(data=self.x + 4, header={"Sample": "4"})
+        obj.write(str(self.folder / "m.edf"))
+        self.cli("--merge", "b.edf", "m.edf", "a.edf", "-o", "out.edf")
+        self.check_edf([(self.x + i, str(i)) for i in (8, 3, 4, 1)])
+
+    def test_merge_quoted_glob_in_place(self):
+        self.cli("--merge", "b.edf", "*.edf", "-o", "out.edf")
+        self.check_edf([(self.x + i, str(i)) for i in (8, 1, 8)])
+
+    def test_merge_missing_glob_never_ignored(self):
+        self.cli("--merge", "*.edf", "missing*.edf", "-o", "out.edf", rc=2)
+        self.assertFalse((self.folder / "out.edf").exists())
+
+    def test_merge_target_failures(self):
+        for args in [("--split", "-o", "out.edf"), ("-F", "edf"),
+                     ("-o", "."), ("-o", "out.npy"), ("-o", "o.edf.gz", "-F", "edf")]:
+            with self.subTest(args=args):
+                self.cli("--merge", "*.edf", *args, rc=2)
+        self.assertFalse((self.folder / "out.npy").exists())
+
+    def test_merge_atomic_and_existing_outputs(self):
+        for file, arr in [("shape.npy", self.x.T), ("dtype.npy", self.x.astype("int32"))]:
+            numpy.save(self.folder / file, arr)
+            self.cli("--merge", "a.edf", file, "-o", "out.edf", rc=1)
+            self.assertFalse((self.folder / "out.edf").exists())
+        out = self.folder / "out.edf"
+        out.write_bytes(b"original output")
+        self.cli("--merge", "a.edf", "b.edf", "-o", "out.edf", "-f", rc=1)
+        self.cli("--merge", "a.edf", "b.edf", "-o", "out.edf", "-n")
+        self.assertEqual(out.read_bytes(), b"original output")
+
+    def test_merge_aliases(self):
+        original = (self.folder / "a.edf").read_bytes()
+        self.cli("--merge", "*.edf", "-o", "a.edf", "-f", rc=1)
+        for name, fn in [("alias.edf", os.link), ("sym.edf", os.symlink)]:
+            try:
+                fn(self.folder / "a.edf", self.folder / name)
+            except OSError:
+                continue
+            self.cli("--merge", "a.edf", "b.edf", "-o", name, "-n", rc=1)
+        self.assertEqual((self.folder / "a.edf").read_bytes(), original)
+
+    def test_merge_dry_run(self):
+        self.cli("--merge", "*.edf", "-o", "out.edf", "--dry-run")
+        self.assertFalse((self.folder / "out.edf").exists())
+        self.cli("--merge", "b.edf", "absent.edf", "-o", "out.edf", "--dry-run", rc=1)
+        self.assertFalse((self.folder / "out.edf").exists())
+
+    def test_merge_truncated_edf(self):
+        path = self.folder / "b.edf"
+        path.write_bytes(path.read_bytes()[:-3])
+        self.cli("--merge", "*.edf", "-o", "out.edf", rc=1)
+        self.assertFalse((self.folder / "out.edf").exists())
+
+    def test_merge_big_endian_source(self):
+        numpy.save(self.folder / "be.npy", self.x.astype(">i2"))
+        self.cli("--merge", "be.npy", "a.edf", "-o", "out.edf")
+        self.check_edf([(self.x, None), (self.x + 1, "1")])
+
+    def test_merge_single_frame_not_a_stack(self):
+        self.cli("--merge", "a.edf", "-o", "out.edf", rc=1)
+        self.assertFalse((self.folder / "out.edf").exists())
+
+    def test_merge_tiff_preserves_double_precision(self):
+        import json
+        try:
+            import tifffile
+        except ImportError:
+            self.skipTest("optional tifffile is not installed")
+        x = self.x.astype("float64") + 1.0 + 2.0 ** -42
+        self.assertFalse(numpy.array_equal(x, x.astype("float32")))
+        for name, i in [("c", 0), ("d", 1)]:
+            fabio.edfimage.EdfImage(x+i, {"Sample": name}).write(str(self.folder / (name+".edf")))
+        self.cli("--merge", "d.edf", "c.edf", "-o", "out.tif")
+        with tifffile.TiffFile(self.folder / "out.tif") as out:
+            self.assertEqual(len(out.pages), 2)
+            for p, i, name in zip(out.pages, [1, 0], ["d", "c"]):
+                numpy.testing.assert_array_equal(p.asarray(), x+i, strict=True)
+                self.assertEqual(json.loads(p.description), {"Sample": name})
+
+    def test_merge_tiff_metadata_and_pages(self):
+        try:
+            import tifffile
+        except ImportError:
+            self.skipTest("optional tifffile is not installed")
+        path = self.folder / "two.tif"
+        with tifffile.TiffWriter(path, bigtiff=True) as tif:
+            for i in (1, 2):
+                tif.write(self.x+i, description=f"sample {i}", metadata=None,
+                          resolution=(150, 100), resolutionunit="INCH",
+                          extratags=[(315, "s", 0, "Experimenter", False)])
+        self.cli("--merge", "two.tif", "b.edf", "-o", "out.tif")
+        with tifffile.TiffFile(self.folder / "out.tif") as out:
+            self.assertEqual(len(out.pages), 3)
+            for i in (1, 2):
+                page = out.pages[i-1]
+                numpy.testing.assert_array_equal(page.asarray(), self.x+i, strict=True)
+                self.assertEqual(page.description, f"sample {i}")
+                self.assertEqual(page.tags[315].value, "Experimenter")
+                self.assertEqual(page.tags[282].value, (150, 1))
+
+    def test_merge_rejects_truncated_and_stack_metadata_tiff(self):
+        try:
+            import tifffile
+        except ImportError:
+            self.skipTest("optional tifffile is not installed")
+        path = self.folder / "source.tif"
+        tifffile.imwrite(path, numpy.stack([self.x, self.x + 1]),
+                         photometric="minisblack", imagej=True)
+        self.cli("--merge", "a.edf", "source.tif", "-o", "out.tif", rc=1)
+        self.assertFalse((self.folder / "out.tif").exists())
+        tifffile.imwrite(path, self.x, metadata=None)
+        path.write_bytes(path.read_bytes()[:-2])
+        self.cli("--merge", "a.edf", "source.tif", "-o", "out.tif", rc=1)
+        self.assertFalse((self.folder / "out.tif").exists())
+
+    def test_merge_rejects_partial_tiff_next_directory(self):
+        try:
+            import tifffile
+        except ImportError:
+            self.skipTest("optional tifffile is not installed")
+        path = self.folder / "two.tif"
+        for bigtiff in (False, True):
+            with tifffile.TiffWriter(path, bigtiff=bigtiff) as tf:
+                tf.write(self.x, metadata=None)
+                tf.write(self.x + 1, metadata=None)
+            with tifffile.TiffFile(path) as tf:
+                cut = tf.pages[1].offset
+            path.write_bytes(path.read_bytes()[:cut])
+            self.cli("--merge", "a.edf", "two.tif", "-o", "out.edf", rc=1)
+            self.assertFalse((self.folder / "out.edf").exists())
+
+    def test_merge_refuses_unknown_tiff_metadata(self):
+        try:
+            import tifffile
+        except ImportError:
+            self.skipTest("optional tifffile is not installed")
+        # tifffile writes both a personal description and a "shape" tag
+        # unless metadata=None: neither can silently replace the other.
+        tifffile.imwrite(self.folder / "duplicate.tif", self.x, description="calibration")
+        proc = self.cli("--merge", "a.edf", "duplicate.tif", "-o", "out.tif", rc=1)
+        self.assertIn("duplicate TIFF tags", proc.stderr)
+        self.assertFalse((self.folder / "out.tif").exists())
+        tifffile.imwrite(self.folder / "private.tif", self.x, metadata=None,
+                         extratags=[(65000, "s", 0, "calibration", False)])
+        self.cli("--merge", "a.edf", "private.tif", "-o", "out.tif", rc=1)
+        self.assertFalse((self.folder / "out.tif").exists())
+
+
 def suite():
     loadTests = unittest.defaultTestLoader.loadTestsFromTestCase
     testsuite = unittest.TestSuite()
     testsuite.addTest(loadTests(TestFabioConvert))
+    testsuite.addTest(loadTests(TestMerge449))
     return testsuite
 
 

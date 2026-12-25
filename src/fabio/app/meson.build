@@ -2,6 +2,7 @@ py.install_sources(
 [
   '__init__.py',
   'convert.py',
+  '_merge.py',
   'eiger2cbf.py',
   'viewer.py',
   'densify.py',
