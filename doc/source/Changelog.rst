@@ -17,6 +17,7 @@ FabIO-2026.12.0 (unreleased):
 - Fix Bruker100 float images: float32 data was truncated to integers on write, and the ``LINEAR`` scale was ignored on read
 - Fix Bruker (v86) writer losing overflow pixels: ``NOVERFL`` is now set from the data, and floating point images no longer fail to save
 - Fix OXD (TY1) writer corrupting unsigned integer images such as uint8 masks or uint16 TIFF data
+- Fix OXD (TY1) reader wrapping negative pixels which do not fit the type chosen from the maximum
 - Close the HTTP response when downloading test data (fixes a ``ResourceWarning`` on unclosed sockets) (#678)
 - Enable the ruff rules I001, UP009, UP015, UP024, SIM300 and SIM910, apply their automatic fixes and fix a shadowed import in ``file_series``, pass logging arguments lazily instead of pre-formatting messages (#700)
 - Fix version-string parsing in `calc_hexversion` and reject overflowing minor/micro/serial values (#676)
