@@ -260,6 +260,11 @@ def convert_all(options):
     :rtype: bool
     :returns: True is the conversion succeeded
     """
+    if options.merge:
+        from fabio.app._merge import merge_files
+
+        return merge_files(options)
+
     succeeded = True
     destinations = set()
     for filename in options.images:
@@ -377,7 +382,12 @@ def main():
     )
 
     group = parser.add_argument_group("optional behaviour arguments")
-    group.add_argument(
+    mode = group.add_mutually_exclusive_group()
+    mode.add_argument(
+        "--merge", action="store_true",
+        help="merge frames in input order into one new EDF or TIFF file (-o required)",
+    )
+    mode.add_argument(
         "--split",
         action="store_true",
         help="write each frame to a separate file, adding _0000, _0001, ... before the extension",
@@ -449,11 +459,28 @@ def main():
             raise argparse.ArgumentError(None, "No input file specified.")
 
         # the upper case IMAGE is used for the --help auto-documentation
-        args.images = expand_args(args.IMAGE)
-        args.images.sort()
+        if args.merge:
+            if not args.output or os.path.isdir(args.output):
+                raise argparse.ArgumentError(None, "--merge needs one named output file (-o).")
+            if args.output.lower().endswith((".gz", ".bz2", ".xz", ".zst", ".zstd", ".lzma", ".lz4", ".lzo", ".7z", ".zip")):
+                raise argparse.ArgumentError(None, "--merge does not write compressed containers.")
+            args.images = []
+            for expression in args.IMAGE:
+                paths = sorted(expand_args([expression]))
+                if not paths:
+                    raise argparse.ArgumentError(None, f"No inputs matched {expression!r}.")
+                args.images.extend(paths)
+        else:
+            args.images = sorted(expand_args(args.IMAGE))
         if args.split and len(args.images) > 1 and args.output is not None and not os.path.isdir(args.output):
             raise argparse.ArgumentError(None, "Splitting multiple inputs requires an output directory.")
 
+        if args.merge:
+            # Restrict extension inference to the codecs actually supported
+            # by merge; .tif is otherwise ambiguous with Pilatus single images.
+            extension = (args.format or os.path.splitext(args.output)[1][1:]).lower()
+            args.format = {"edf": "edfimage", "tif": "tifimage",
+                           "tiff": "tifimage"}.get(extension, args.format)
         if args.format is None or not args.format.endswith("image"):
             if args.format is None:
                 if args.output is None:
@@ -481,6 +508,9 @@ def main():
                     f"This file extension correspond to different file formats: '{formats}'. You have to specify it using -F.",
                 )
             args.format = filename.format[0] + "image"
+
+        if args.merge and args.format not in {"edfimage", "tifimage"}:
+            raise argparse.ArgumentError(None, "--merge output must be EDF or TIFF.")
 
         if not is_format_supported(args.format):
             raise argparse.ArgumentError(

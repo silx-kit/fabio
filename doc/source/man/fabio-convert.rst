@@ -65,6 +65,28 @@ Optional behaviour arguments:
    ``--dry-run`` writes no files. Inputs and duplicate destinations from
    different input files are protected even with ``--force``.
 
+**-\-merge**
+   Write a new multi-frame EDF or grayscale TIFF (optional Python package
+   ``tifffile``) from two or more frames. Give explicit paths in the desired
+   order; matches within each quoted wildcard are sorted. Frames in a
+   multi-frame source keep their file order. For example,
+   ``fabio-convert --merge second.edf first.edf -o ordered.edf``.
+   Inputs must yield nonempty, equally shaped 2-D frames of the same
+   numeric type. Byte order may change but sample values and precision
+   must not. Only ordinary TIFF pages with explicitly supported metadata
+   are accepted. EDF acquisition headers are copied; structural header
+   fields and file offsets/identifiers are regenerated. TIFF copies common
+   descriptive tags or stores another codec's FabIO header as per-page JSON.
+   This is pixel stacking, not a clone of a vendor-specific container.
+
+   Specify one named new file, not a directory. Existing input aliases,
+   ambiguous targets and unsupported formats are rejected. For safety,
+   **--force**, **--interactive**, **--update** and **--remove-destination**
+   do not replace existing files in merge mode. **--no-clobber** skips an
+   existing regular non-input file unless interactive mode is also set.
+   **--dry-run** validates input frames without creating any file.
+   Atomic publication requires a filesystem supporting hard links.
+
 **-f**, **-\-force**
    if an existing destination file cannot be opened, remove it and try
    again (this option is ignored when the **-n** option is also used)
