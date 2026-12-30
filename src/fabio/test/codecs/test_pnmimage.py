@@ -91,10 +91,62 @@ class TestPNM(unittest.TestCase):
             os.unlink(pnmfile)
 
 
+class TestSyntheticPNM(unittest.TestCase):
+    """Images built in the tests, no download needed"""
+
+    def test_read_plain(self):
+        """Plain (ASCII) images: line breaks do not have to match the rows"""
+        pnmfile = os.path.join(UtilsTest.tempdir, "plain.pnm")
+        gray = numpy.arange(1, 13).reshape(3, 4)
+        bits = numpy.array([[1, 0, 1, 0], [0, 1, 0, 1], [1, 1, 0, 0]])
+        for content, expected, dtype in (
+            (b"P2\n4 3\n255\n1 2 3 4\n5 6 7 8\n9 10 11 12\n", gray, numpy.uint8),
+            (b"P2\n4 3\n255\n1 2 3 4 5 6 7\n8 9 10 11 12\n", gray, numpy.uint8),
+            (
+                b"P2\n4 3\n1200\n100 200 300 400\n500 600 700 800\n900 1000 1100 1200\n",
+                100 * gray,
+                numpy.uint16,
+            ),
+            (b"P1\n4 3\n1 0 1 0\n0 1 0 1\n1 1 0 0\n", bits, numpy.uint8),
+            (b"P1\n4 3\n1010\n0101\n1100\n", bits, numpy.uint8),
+        ):
+            with self.subTest(content=content):
+                with open(pnmfile, "wb") as f:
+                    f.write(content)
+                with openimage(pnmfile) as pnm:
+                    self.assertEqual(pnm.data.dtype, dtype)
+                    self.assertEqual(pnm.data.tolist(), expected.tolist())
+        os.unlink(pnmfile)
+
+    def test_read_comment(self):
+        """Comments are allowed in the header"""
+        pnmfile = os.path.join(UtilsTest.tempdir, "comment.pnm")
+        expected = numpy.arange(35, 47).reshape(3, 4)  # starts with b"#"
+        for header in (b"P5\n# comment\n4 3\n255\n", b"P5\n4 3 # comment\n255\n"):
+            with self.subTest(header=header):
+                with open(pnmfile, "wb") as f:
+                    f.write(header + expected.astype(numpy.uint8).tobytes())
+                with openimage(pnmfile) as pnm:
+                    self.assertEqual(pnm.data.tolist(), expected.tolist())
+        os.unlink(pnmfile)
+
+    def test_read_truncated(self):
+        """Truncated files raise an error"""
+        pnmfile = os.path.join(UtilsTest.tempdir, "truncated.pnm")
+        for content in (b"P2\n4 3\n", b"P2\n4 3\n255\n1 2 3 4\n", b"P1\n4 3\n1010\n"):
+            with self.subTest(content=content):
+                with open(pnmfile, "wb") as f:
+                    f.write(content)
+                with self.assertRaises(OSError):
+                    pnmimage().read(pnmfile)
+        os.unlink(pnmfile)
+
+
 def suite():
     loadTests = unittest.defaultTestLoader.loadTestsFromTestCase
     testsuite = unittest.TestSuite()
     testsuite.addTest(loadTests(TestPNM))
+    testsuite.addTest(loadTests(TestSyntheticPNM))
     return testsuite
 
 
