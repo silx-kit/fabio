@@ -24,6 +24,7 @@ FabIO-2026.12.0 (unreleased):
 - Fix ``numpy.fix`` deprecation warning (NumPy ≥ 2.5) when densifying sparse images with integer dtype (#697)
 - Fix ``TiffIO.writeImage`` reopening and leaking the file when given a user-provided ``w+b`` stream (Python 3.15)
 - Fix ``mar345image`` header parsing: match the exact ``FORMAT`` key instead of substrings and set ``self.byteorder`` on big-endian headers
+- Fix reading plain (ASCII) PGM and PBM images, where only the first row was filled, and PNM headers containing comments
 - Supports Python 3.11 - 3.15
 
 FabIO-2026.6.0:

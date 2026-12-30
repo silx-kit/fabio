@@ -93,14 +93,19 @@ class PnmImage(FabioImage):
                     raise OSError(f"Illegal pam (netpnm p7) headeritem {s[0]}")
                 self.header[s[0]] = s[1]
         else:
-            values = list(line.split())
-            while len(values) < len(HEADERITEMS):
+            # bitmaps (P1 and P4) have no maximum value in their header
+            is_bitmap = line in (b"P1", b"P4")
+            nb_items = len(HEADERITEMS) - is_bitmap
+            values = [line]
+            while len(values) < nb_items:
                 line = f.readline()
-                while line[0] == "#":
-                    line = f.readline()
-                values += line.split()
+                if not line:
+                    raise OSError("Unexpected end of file in pnm-header")
+                values += line.split(b"#", 1)[0].split()
+            if is_bitmap:
+                values.append(b"1")
             for k, v in zip(HEADERITEMS, values):
-                self.header[k] = v.strip()
+                self.header[k] = v
 
         # set the dimensions
         dim1 = int(self.header[b"WIDTH"])
@@ -166,16 +171,16 @@ class PnmImage(FabioImage):
                 fobj.write(be_data.tobytes())
 
     def P1dec(self, buf, bytecode):
-        data = numpy.zeros(self.shape)
-        i = 0
-        for line in buf:
-            try:
-                data[i, :] = numpy.array(line.split()).astype(bytecode)
-            except ValueError:
-                raise OSError(
-                    "Size spec in pnm-header does not match size of image data field"
-                )
-        return data
+        # one character per pixel, white spaces are optional
+        data = numpy.frombuffer(b"".join(buf.read().split()), numpy.uint8) - ord("0")
+        if (data > 1).any():
+            raise OSError("Plain pbm images can only contain 0 and 1")
+        try:
+            return data.astype(bytecode).reshape(self.shape)
+        except ValueError:
+            raise OSError(
+                "Size spec in pnm-header does not match size of image data field"
+            )
 
     def P4dec(self, buf, bytecode):
         err = "single bit (pbm) images are not supported - yet"
@@ -183,16 +188,13 @@ class PnmImage(FabioImage):
         raise NotImplementedError(err)
 
     def P2dec(self, buf, bytecode):
-        data = numpy.zeros(self.shape)
-        i = 0
-        for line in buf:
-            try:
-                data[i, :] = numpy.array(line.split()).astype(bytecode)
-            except ValueError:
-                raise OSError(
-                    "Size spec in pnm-header does not match size of image data field"
-                )
-        return data
+        # line breaks are not related to the rows of the image
+        try:
+            return numpy.array(buf.read().split()).astype(bytecode).reshape(self.shape)
+        except ValueError:
+            raise OSError(
+                "Size spec in pnm-header does not match size of image data field"
+            )
 
     def P5dec(self, buf, bytecode):
         data = buf.read()
