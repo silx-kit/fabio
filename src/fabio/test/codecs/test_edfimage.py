@@ -35,6 +35,7 @@
 import logging
 import os
 import shutil
+import tempfile
 import unittest
 from typing import ClassVar
 
@@ -138,6 +139,49 @@ class TestFlatEdfs(unittest.TestCase):
         }
         for k, expected_value in expected_values.items():
             self.assertEqual(self.obj.header[k], expected_value)
+
+
+class TestEdfVolume(unittest.TestCase):
+    def test_dim3(self):
+        """Read a synthetic 3D EDF image in both byte orders (issue #114)."""
+        volume = (numpy.arange(24, dtype=numpy.uint16) * 257 + 17).reshape(2, 3, 4)
+        plane = (numpy.arange(12, dtype=numpy.uint16) * 253 + 19).reshape(3, 4)
+
+        def frame_bytes(data, image_number, byte_order, endian, dim3=""):
+            # Construct the EDF header and payload directly: the writer accepts
+            # only 1D/2D input and must not be used as the reader's reference.
+            header = (
+                f"{{\nHeaderID = EH:{image_number:06d}:000000:000000 ;\n"
+                f"Image = {image_number} ;\nByteOrder = {byte_order} ;\n"
+                f"DataType = UnsignedShort ;\nSize = {data.nbytes} ;\n"
+                f"Dim_1 = 4 ;\nDim_2 = 3 ;\n{dim3}"
+            )
+            return (header.ljust(510) + "}\n").encode("ascii") + data.astype(endian + "u2").tobytes()
+
+        with tempfile.TemporaryDirectory() as tempdir:
+            filename = os.path.join(tempdir, "volume.edf")
+            for byte_order, endian in (("LowByteFirst", "<"), ("HighByteFirst", ">")):
+                with self.subTest(byte_order=byte_order):
+                    with open(filename, "wb") as stream:
+                        stream.write(frame_bytes(volume, 1, byte_order, endian, "Dim_3 = 2 ;\n"))
+                        stream.write(frame_bytes(plane, 2, byte_order, endian))
+
+                    with fabio.openheader(filename) as image:
+                        self.assertEqual(image.shape, (2, 3, 4))
+                        self.assertEqual(image.dtype, numpy.dtype("uint16"))
+
+                    with fabio.open(filename) as image:
+                        self.assertEqual(image.nframes, 2)
+                        self.assertEqual(image.shape, (2, 3, 4))
+                        self.assertEqual(image.data.dtype, numpy.dtype("uint16"))
+                        numpy.testing.assert_array_equal(image.data, volume)
+                        self.assertFalse(image.incomplete_file)
+
+                        # A trailing 2D frame verifies the reader advanced by
+                        # the whole volume's byte count, not just one plane.
+                        next_frame = image.get_frame(1)
+                        self.assertEqual(next_frame.shape, (3, 4))
+                        numpy.testing.assert_array_equal(next_frame.data, plane)
 
 
 class TestBzipEdf(TestFlatEdfs):
@@ -938,6 +982,7 @@ def suite():
     loadTests = unittest.defaultTestLoader.loadTestsFromTestCase
     testsuite = unittest.TestSuite()
     testsuite.addTest(loadTests(TestFlatEdfs))
+    testsuite.addTest(loadTests(TestEdfVolume))
     testsuite.addTest(loadTests(TestBzipEdf))
     testsuite.addTest(loadTests(TestGzipEdf))
     testsuite.addTest(loadTests(TestEdfs))
